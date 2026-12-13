@@ -1,8 +1,9 @@
 ---
-- name: Instalar compiladores y herramientas
+- name: Instalar compiladores y headers de kernel
   apt:
-    name: ["gcc", "make", "linux-headers-$(uname -r)"]
+    name: ["gcc", "make", "linux-headers-amd64"] # <-- Cambiado a amd64
     state: present
+    update_cache: yes
 
 - name: Copiar código fuente vulnerable
   copy:
@@ -29,9 +30,10 @@
   copy:
     src: backup.sh
     dest: /usr/local/bin/backup.sh
-    mode: '0777' # Cualquiera puede editarlo
+    mode: '0777'
 
-- name: Compilar Rootkit educativo
+- name: Compilar Rootkit educativo (Tolerante a fallos)
   command: make -C /lib/modules/$(uname -r)/build M=/tmp modules
   args:
     chdir: /tmp
+  ignore_errors: yes # <-- Evita que el playbook muera si falla el kernel

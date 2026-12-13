@@ -1,7 +1,7 @@
 ---
-- name: Instalar Docker y Docker Compose
+- name: Instalar Docker y Docker Compose Plugin
   apt:
-    name: ["docker.io", "docker-compose"]
+    name: ["docker.io", "docker-compose-plugin"] # <-- Plugin moderno
     state: present
     update_cache: yes
 
@@ -14,10 +14,10 @@
 - name: Copiar Docker Compose para vulnerabilidades
   copy:
     src: docker-compose.yml
-    dest: /home/alumno/docker-compose.yml
+    dest: /home/vagrant/docker-compose.yml
     mode: '0644'
 
 - name: Levantar contenedores vulnerables
-  command: docker-compose up -d
+  command: docker compose up -d # <-- Ojo: docker compose (con espacio)
   args:
-    chdir: /home/alumno
+    chdir: /home/vagrant

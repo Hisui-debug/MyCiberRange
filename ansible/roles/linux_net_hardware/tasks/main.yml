@@ -1,7 +1,7 @@
 ---
-- name: Instalar servicios de red vulnerables (Telnet, FTP)
+- name: Instalar servicios de red vulnerables y firewall
   apt:
-    name: ["telnetd", "vsftpd"]
+    name: ["telnetd", "vsftpd", "ufw"] 
     state: present
 
 - name: Configurar FTP anónimo
@@ -11,7 +11,7 @@
     line: 'anonymous_enable=YES'
   notify: restart vsftpd
 
-- name: Abrir puertos en UFW (Simulando mala segmentación)
+- name: Habilitar UFW y abrir puertos (Simulando mala segmentación)
   ufw:
     rule: allow
     port: "{{ item }}"
@@ -23,8 +23,8 @@
 - name: Copiar script receptor para Hardware (Puerto Serie/USB)
   copy:
     src: listener.py
-    dest: /home/alumno/listener.py
+    dest: /home/vagrant/listener.py
     mode: '0755'
 
 - name: Iniciar listener de hardware en background
-  shell: nohup python3 /home/alumno/listener.py > /dev/null 2>&1 &
+  shell: nohup python3 /home/vagrant/listener.py > /dev/null 2>&1 &
