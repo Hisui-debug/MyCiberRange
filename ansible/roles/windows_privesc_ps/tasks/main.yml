@@ -26,6 +26,7 @@
 - name: Crear servicio con ruta sin comillas (Unquoted Service Path)
   win_service:
     name: "VulnService"
-    path: C:\Program Files\VulnApp\vuln.exe # Ruta con espacio sin comillas
+    path: C:\Program Files\VulnApp\vuln.exe
     start_mode: auto
     state: started
+  ignore_errors: yes

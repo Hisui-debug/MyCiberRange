@@ -9,7 +9,7 @@ Vagrant.configure("2") do |config|
   # ============================================================================
   config.vm.define "windows" do |win|
     # Usamos una caja versátil que funciona bien en VirtualBox y VMware
-    win.vm.box = "stromweld/windows-2022" 
+    win.vm.box = "StefanScherer/windows_2022"
     win.vm.hostname = "cyberrange-win"
     win.vm.communicator = "winrm"
     win.winrm.username = "vagrant"
@@ -66,18 +66,25 @@ Vagrant.configure("2") do |config|
     end
 
     # Instalación de Ansible y dependencias DENTRO de la VM Linux
-    lin.vm.provision "shell", inline: <<-SHELL
-      export DEBIAN_FRONTEND=noninteractive
-      apt-get update -qq
-      apt-get install -y -qq ansible python3-winrm sshpass
-      ansible-galaxy collection install ansible.windows community.general community.docker --force
-    SHELL
+lin.vm.provision "shell", inline: <<-SHELL
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get update -qq
+  apt-get install -y -qq ca-certificates curl gnupg
+  install -m 0755 -d /etc/apt/keyrings
+  curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
+  chmod a+r /etc/apt/keyrings/docker.asc
+  echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | tee /etc/apt/sources.list.d/docker.list > /dev/null
+  apt-get update -qq
+  apt-get install -y -qq ansible python3-winrm sshpass
+  ansible-galaxy collection install ansible.windows community.general community.docker --force
+SHELL
 
     # Ejecución del playbook maestro
     lin.vm.provision "ansible_local" do |ansible|
       ansible.install = false
       ansible.inventory_path = "/vagrant/ansible/inventory.ini"
       ansible.playbook = "/vagrant/ansible/site.yml"
+      ansible.limit = "all"
     end
   end
 end

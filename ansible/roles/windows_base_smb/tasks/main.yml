@@ -5,7 +5,19 @@
     state: directory
 
 - name: Excluir C:\cyberrange de Windows Defender
-  win_shell: Add-MpPreference -ExclusionPath "C:\cyberrange"
+  win_shell: Add-MpPreference -ExclusionPath "C:\cyberrange" -ErrorAction Ignore
+  ignore_errors: yes
+
+- name: Deshabilitar política de complejidad de contraseñas
+  win_shell: |
+    $tmp = "$env:TEMP\secpol.cfg"
+    secedit /export /cfg $tmp
+    (Get-Content $tmp) -replace 'PasswordComplexity = 1', 'PasswordComplexity = 0' | Set-Content $tmp
+    secedit /configure /db "$env:TEMP\secedit.sdb" /cfg $tmp /areas SECURITYPOLICY
+    Remove-Item $tmp -ErrorAction SilentlyContinue
+    net accounts /minpwlen:0
+  changed_when: true
+
 
 - name: Crear usuarios locales con contraseñas débiles
   win_user:
@@ -16,6 +28,7 @@
   loop:
     - { name: 'user1', password: 'password123' }
     - { name: 'user2', password: 'Password123' }
+  ignore_errors: yes
 
 - name: Dejar archivo de credenciales en texto plano
   win_copy:
@@ -36,3 +49,4 @@
   win_optional_feature:
     name: SMB1Protocol
     state: present
+  ignore_errors: yes

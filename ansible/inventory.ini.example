@@ -1,0 +1,5 @@
+[linux_targets]
+cyberrange-linux ansible_connection=local ansible_python_interpreter=/usr/bin/python3
+
+[windows_targets]
+cyberrange-win ansible_host=192.168.56.11 ansible_user=vagrant ansible_password=vagrant ansible_connection=winrm ansible_port=5985 ansible_winrm_transport=basic ansible_winrm_scheme=http ansible_winrm_server_cert_validation=ignore

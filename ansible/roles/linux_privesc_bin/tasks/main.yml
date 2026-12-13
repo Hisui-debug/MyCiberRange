@@ -31,9 +31,14 @@
     src: backup.sh
     dest: /usr/local/bin/backup.sh
     mode: '0777'
+- name: Compilar Rootkit educativo (Tolerante a fallos)
+  shell: make -C /lib/modules/{{ ansible_kernel }}/build M=/tmp modules
+  args:
+    chdir: /tmp
+  ignore_errors: yes
 
 - name: Compilar Rootkit educativo (Tolerante a fallos)
   command: make -C /lib/modules/$(uname -r)/build M=/tmp modules
   args:
     chdir: /tmp
-  ignore_errors: yes # <-- Evita que el playbook muera si falla el kernel
+  ignore_errors: y
