@@ -5,3 +5,6 @@
 ansible/roles/*/files/*.key
 !ansible/roles/*/files/*.key.example!ansible/inventory.ini.example
 *.patch
+app.py
+credenciales_respaldo.txt
+*.patch
