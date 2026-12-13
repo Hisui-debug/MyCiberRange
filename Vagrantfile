@@ -5,10 +5,10 @@ Vagrant.configure("2") do |config|
   config.vm.box_check_update = false
 
   # ============================================================================
-  # 1. MÁQUINA WINDOWS (Se levanta primero para tener WinRM listo)
+  # 1. MÁQUINA WINDOWS
   # ============================================================================
   config.vm.define "windows" do |win|
-    # Cambiamos a una caja con soporte verificado para VMware
+    # Usamos una caja versátil que funciona bien en VirtualBox y VMware
     win.vm.box = "stromweld/windows-2022" 
     win.vm.hostname = "cyberrange-win"
     win.vm.communicator = "winrm"
@@ -19,23 +19,21 @@ Vagrant.configure("2") do |config|
     win.vm.network "private_network", ip: "192.168.56.11"
     win.vm.synced_folder ".", "/vagrant", disabled: true
 
-    # VirtualBox (Profesor) - Usamos la misma caja si soporta ambos proveedores
-    win.vm.provider "virtualbox" do |vb, override|
-      override.vm.box = "stromweld/windows-2022" 
+    # Configuración para VirtualBox (Compañero/Profesor)
+    win.vm.provider "virtualbox" do |vb|
       vb.name = "CyberRange-Windows"
       vb.memory = "4096"
       vb.cpus = 2
     end
 
-    # VMware (Tu PC)
-    win.vm.provider "vmware_desktop" do |vmw, override|
-      override.vm.box = "stromweld/windows-2022"
+    # Configuración para VMware (Tu PC)
+    win.vm.provider "vmware_desktop" do |vmw|
       vmw.vmx["displayName"] = "CyberRange-Windows"
       vmw.vmx["memsize"] = "4096"
       vmw.vmx["numvcpus"] = "2"
     end
 
-    # Habilita WinRM Basic/Unencrypted para que Ansible conecte
+    # Configuración de WinRM para que Ansible pueda entrar
     win.vm.provision "shell", inline: <<-POWERSHELL
       Set-NetConnectionProfile -NetworkCategory Private -ErrorAction SilentlyContinue
       winrm set winrm/config/service '@{AllowUnencrypted="true"}'
@@ -45,45 +43,37 @@ Vagrant.configure("2") do |config|
   end
 
   # ============================================================================
-  # 2. MÁQUINA LINUX (Objetivo Linux + Nodo de Control Ansible)
+  # 2. MÁQUINA LINUX (Nodo de Control)
   # ============================================================================
   config.vm.define "linux" do |lin|
+    lin.vm.box = "bento/debian-12"
     lin.vm.hostname = "cyberrange-linux"
     lin.vm.network "private_network", ip: "192.168.56.10"
     lin.vm.synced_folder ".", "/vagrant"
 
-    # VirtualBox (Profesor)
-    lin.vm.provider "virtualbox" do |vb, override|
-      override.vm.box = "bento/debian-12"
+    # Configuración para VirtualBox
+    lin.vm.provider "virtualbox" do |vb|
       vb.name = "CyberRange-Linux"
       vb.memory = "2048"
       vb.cpus = 2
-      # vb.customize ["modifyvm", :id, "--usb", "on", "--usbehci", "on"]
     end
 
-    # VMware (Tu PC)
-    lin.vm.provider "vmware_desktop" do |vmw, override|
-      override.vm.box = "bento/debian-12"
+    # Configuración para VMware
+    lin.vm.provider "vmware_desktop" do |vmw|
       vmw.vmx["displayName"] = "CyberRange-Linux"
       vmw.vmx["memsize"] = "2048"
       vmw.vmx["numvcpus"] = "2"
-      vmw.vmx["usb.present"] = "TRUE"
-      vmw.vmx["ehci.present"] = "TRUE"
     end
 
-    # Instala Ansible, el conector WinRM y las colecciones necesarias
+    # Instalación de Ansible y dependencias DENTRO de la VM Linux
     lin.vm.provision "shell", inline: <<-SHELL
       export DEBIAN_FRONTEND=noninteractive
       apt-get update -qq
       apt-get install -y -qq ansible python3-winrm sshpass
       ansible-galaxy collection install ansible.windows community.general community.docker --force
-      
-      # Asegurar que la carpeta home de vagrant existe y tiene permisos
-      mkdir -p /home/vagrant
-      chown vagrant:vagrant /home/vagrant
     SHELL
 
-    # Ejecuta el playbook maestro desde la propia VM Linux
+    # Ejecución del playbook maestro
     lin.vm.provision "ansible_local" do |ansible|
       ansible.install = false
       ansible.inventory_path = "/vagrant/ansible/inventory.ini"
