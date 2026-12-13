@@ -1,0 +1,16 @@
+---
+- name: Configuración de Targets Linux
+  hosts: linux_targets
+  become: yes
+  roles:
+    - linux_osint_phishing
+    - linux_web_docker
+    - linux_privesc_bin
+    - linux_net_hardware
+
+- name: Configuración de Targets Windows
+  hosts: windows_targets
+  roles:
+    - windows_base_smb
+    - windows_privesc_ps
+    - windows_persistence_malware

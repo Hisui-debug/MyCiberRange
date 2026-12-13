@@ -1,0 +1,40 @@
+---
+- name: Instalar herramientas OSINT y Mail
+  apt:
+    name: ["exiftool", "git", "postfix", "apache2"]
+    state: present
+    update_cache: yes
+
+- name: Crear usuarios ficticios con contraseñas débiles
+  user:
+    name: "{{ item.name }}"
+    password: "{{ item.password | password_hash('sha512') }}"
+    state: present
+  loop:
+    - { name: 'juan.perez', password: '123456' }
+    - { name: 'maria.gomez', password: 'admin' }
+
+- name: Crear directorio OSINT
+  file:
+    path: /var/www/html/osint
+    state: directory
+    mode: '0755'
+
+- name: Copiar documentos con metadatos y correos de phishing
+  copy:
+    src: "{{ item }}"
+    dest: /var/www/html/osint/
+  loop:
+    - documento_secreto.pdf
+    - plantilla_phishing.html
+
+- name: Configurar repositorio Git filtrado
+  shell: |
+    mkdir -p /home/alumno/repo_filtrado
+    cd /home/alumno/repo_filtrado
+    git init
+    echo "password=SuperSecreto123" > config.txt
+    git add config.txt
+    git commit -m "Initial commit with secrets"
+    git config user.email "dev@empresa.com"
+    git config user.name "Dev"

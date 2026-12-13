@@ -1,0 +1,30 @@
+---
+- name: Instalar servicios de red vulnerables (Telnet, FTP)
+  apt:
+    name: ["telnetd", "vsftpd"]
+    state: present
+
+- name: Configurar FTP anónimo
+  lineinfile:
+    path: /etc/vsftpd.conf
+    regexp: '^anonymous_enable=NO'
+    line: 'anonymous_enable=YES'
+  notify: restart vsftpd
+
+- name: Abrir puertos en UFW (Simulando mala segmentación)
+  ufw:
+    rule: allow
+    port: "{{ item }}"
+  loop:
+    - '23'   # Telnet
+    - '21'   # FTP
+    - '2049' # NFS
+
+- name: Copiar script receptor para Hardware (Puerto Serie/USB)
+  copy:
+    src: listener.py
+    dest: /home/alumno/listener.py
+    mode: '0755'
+
+- name: Iniciar listener de hardware en background
+  shell: nohup python3 /home/alumno/listener.py > /dev/null 2>&1 &

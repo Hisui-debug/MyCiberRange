@@ -1,0 +1,37 @@
+---
+- name: Instalar compiladores y herramientas
+  apt:
+    name: ["gcc", "make", "linux-headers-$(uname -r)"]
+    state: present
+
+- name: Copiar código fuente vulnerable
+  copy:
+    src: "{{ item }}"
+    dest: /tmp/
+  loop:
+    - vuln.c
+    - rootkit.c
+    - backup.sh
+
+- name: Compilar Buffer Overflow (Desactivando protecciones)
+  command: gcc -fno-stack-protector -z execstack -no-pie /tmp/vuln.c -o /usr/local/bin/vuln_bof
+  args:
+    chdir: /tmp
+
+- name: Dar permisos SUID a binario (PrivEsc)
+  file:
+    path: /usr/local/bin/vuln_bof
+    mode: '4755'
+    owner: root
+    group: root
+
+- name: Configurar script Bash inseguro (PrivEsc)
+  copy:
+    src: backup.sh
+    dest: /usr/local/bin/backup.sh
+    mode: '0777' # Cualquiera puede editarlo
+
+- name: Compilar Rootkit educativo
+  command: make -C /lib/modules/$(uname -r)/build M=/tmp modules
+  args:
+    chdir: /tmp

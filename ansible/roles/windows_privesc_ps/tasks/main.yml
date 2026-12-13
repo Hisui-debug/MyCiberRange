@@ -1,0 +1,31 @@
+---
+- name: Crear script de mantenimiento de PowerShell
+  win_copy:
+    src: mantenimiento.ps1
+    dest: C:\cyberrange\mantenimiento.ps1
+
+- name: Dar permisos de escritura a usuarios estándar sobre el script
+  win_acl:
+    path: C:\cyberrange\mantenimiento.ps1
+    user: Users
+    rights: Write,Modify
+    type: Allow
+    state: present
+
+- name: Crear tarea programada que ejecuta el script como SYSTEM
+  win_scheduled_task:
+    name: "MantenimientoCyberRange"
+    actions:
+      - path: powershell.exe
+        arguments: -ExecutionPolicy Bypass -File C:\cyberrange\mantenimiento.ps1
+    triggers:
+      - type: registration
+    principal: SYSTEM
+    state: present
+
+- name: Crear servicio con ruta sin comillas (Unquoted Service Path)
+  win_service:
+    name: "VulnService"
+    path: C:\Program Files\VulnApp\vuln.exe # Ruta con espacio sin comillas
+    start_mode: auto
+    state: started

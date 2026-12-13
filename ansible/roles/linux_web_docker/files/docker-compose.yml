@@ -1,0 +1,23 @@
+version: '3'
+services:
+  dvwa:
+    image: vulnerables/web-dvwa
+    ports:
+      - "80:80"
+    environment:
+      - MYSQL_PASS="password"
+  
+  # Contenedor custom para Inyección de Comandos y DoS
+  custom_vuln:
+    image: python:3.9-slim
+    ports:
+      - "5000:5000"
+    command: >
+      bash -c "pip install flask && 
+      echo 'from flask import Flask, request, os; app = Flask(__name__); 
+      @app.route(\"/ping\") 
+      def ping(): return os.popen(request.args.get(\"ip\")).read(); 
+      @app.route(\"/dos\") 
+      def dos(): 
+          while True: pass; 
+      app.run(host=\"0.0.0.0\")' > app.py && python app.py"

@@ -1,0 +1,38 @@
+---
+- name: Crear directorio base del Cyber Range
+  win_file:
+    path: C:\cyberrange
+    state: directory
+
+- name: Excluir C:\cyberrange de Windows Defender
+  win_shell: Add-MpPreference -ExclusionPath "C:\cyberrange"
+
+- name: Crear usuarios locales con contraseñas débiles
+  win_user:
+    name: "{{ item.name }}"
+    password: "{{ item.password }}"
+    state: present
+    groups: Users
+  loop:
+    - { name: 'user1', password: 'password123' }
+    - { name: 'user2', password: 'Password123' }
+
+- name: Dejar archivo de credenciales en texto plano
+  win_copy:
+    content: |
+      user1:password123
+      user2:Password123
+      admin:P@ssw0rd123
+    dest: C:\cyberrange\credenciales_respaldo.txt
+
+- name: Crear carpeta compartida SMB con permisos para Everyone
+  win_share:
+    name: CyberRangeShare
+    path: C:\cyberrange
+    full: Everyone
+    state: present
+
+- name: Habilitar SMBv1 (para simular mala configuración)
+  win_optional_feature:
+    name: SMB1Protocol
+    state: present

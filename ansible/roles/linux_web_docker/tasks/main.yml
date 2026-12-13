@@ -1,0 +1,23 @@
+---
+- name: Instalar Docker y Docker Compose
+  apt:
+    name: ["docker.io", "docker-compose"]
+    state: present
+    update_cache: yes
+
+- name: Iniciar servicio Docker
+  service:
+    name: docker
+    state: started
+    enabled: yes
+
+- name: Copiar Docker Compose para vulnerabilidades
+  copy:
+    src: docker-compose.yml
+    dest: /home/alumno/docker-compose.yml
+    mode: '0644'
+
+- name: Levantar contenedores vulnerables
+  command: docker-compose up -d
+  args:
+    chdir: /home/alumno
