@@ -8,18 +8,20 @@ Vagrant.configure("2") do |config|
   # 1. MÁQUINA WINDOWS (Se levanta primero para tener WinRM listo)
   # ============================================================================
   config.vm.define "windows" do |win|
+    # Cambiamos a una caja con soporte verificado para VMware
+    win.vm.box = "stromweld/windows-2022" 
     win.vm.hostname = "cyberrange-win"
     win.vm.communicator = "winrm"
     win.winrm.username = "vagrant"
     win.winrm.password = "vagrant"
-    win.winrm.timeout = 1800 # Aumenta el timeout a 30 min por si el host es lento
+    win.winrm.timeout = 1800 
 
     win.vm.network "private_network", ip: "192.168.56.11"
     win.vm.synced_folder ".", "/vagrant", disabled: true
 
-    # VirtualBox (Profesor)
+    # VirtualBox (Profesor) - Usamos la misma caja si soporta ambos proveedores
     win.vm.provider "virtualbox" do |vb, override|
-      override.vm.box = "gusztavvargadr/windows-server-2022-standard"
+      override.vm.box = "stromweld/windows-2022" 
       vb.name = "CyberRange-Windows"
       vb.memory = "4096"
       vb.cpus = 2
@@ -27,7 +29,7 @@ Vagrant.configure("2") do |config|
 
     # VMware (Tu PC)
     win.vm.provider "vmware_desktop" do |vmw, override|
-      override.vm.box = "gusztavvargadr/windows-server-2022-standard"
+      override.vm.box = "stromweld/windows-2022"
       vmw.vmx["displayName"] = "CyberRange-Windows"
       vmw.vmx["memsize"] = "4096"
       vmw.vmx["numvcpus"] = "2"
