@@ -2,7 +2,6 @@
 *.vmdk
 *.box
 *.log
-ansible/inventory.ini
 ansible/roles/*/files/*.key
 !ansible/roles/*/files/*.key.example!ansible/inventory.ini.example
 *.patch
